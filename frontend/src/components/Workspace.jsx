@@ -38,7 +38,7 @@ export default function Workspace({
   };
 
   return (
-    <div className="flex-1 flex w-full h-[calc(100vh-64px)] overflow-hidden relative">
+    <div className="flex-1 min-h-0 flex w-full h-[calc(100vh-64px)] overflow-hidden relative">
       {/* Column 1: Sidebar (Left) */}
       <Sidebar
         documents={documents}
@@ -81,7 +81,7 @@ export default function Workspace({
 
       {/* Column 2: Chat Thread (Center) */}
       <div
-        className={`flex-1 flex flex-col h-full overflow-hidden ${
+        className={`flex-1 min-w-0 min-h-0 flex flex-col h-full overflow-hidden ${
           mobileTab === 'chat' ? 'flex' : 'hidden lg:flex'
         }`}
       >

@@ -15,14 +15,33 @@ export default function Chat({
   const [copiedIndex, setCopiedIndex] = useState(null);
   const [feedback, setFeedback] = useState({}); // { [msgIndex]: 'up' | 'down' }
   const messagesEndRef = useRef(null);
+  const scrollContainerRef = useRef(null);
   const textareaRef = useRef(null);
+  const isUserScrolledUp = useRef(false);
+  const [showScrollBottom, setShowScrollBottom] = useState(false);
 
   useEffect(() => {
     fetchHistory();
   }, []);
 
+  const scrollToBottom = (behavior = 'smooth') => {
+    messagesEndRef.current?.scrollIntoView({ behavior });
+    isUserScrolledUp.current = false;
+    setShowScrollBottom(false);
+  };
+
+  const handleScroll = () => {
+    if (!scrollContainerRef.current) return;
+    const { scrollTop, scrollHeight, clientHeight } = scrollContainerRef.current;
+    const isUp = scrollHeight - scrollTop - clientHeight > 120;
+    isUserScrolledUp.current = isUp;
+    setShowScrollBottom(isUp);
+  };
+
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    if (!isUserScrolledUp.current) {
+      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }
   }, [messages, loading]);
 
   const fetchHistory = async () => {
@@ -48,6 +67,9 @@ export default function Chat({
     if (e) e.preventDefault();
     const query = input.trim();
     if (!query || loading) return;
+
+    isUserScrolledUp.current = false;
+    setShowScrollBottom(false);
 
     const userMessage = { role: 'user', content: query, id: `u-${Date.now()}` };
     setMessages((prev) => [...prev, userMessage]);
@@ -236,9 +258,9 @@ export default function Chat({
   };
 
   return (
-    <section className="flex-1 flex flex-col h-full bg-surface-bright border-r border-outline-variant relative overflow-hidden">
-      {/* Session Header / Controls */}
-      <div className="px-6 py-2.5 border-b border-outline-variant/60 bg-surface/80 backdrop-blur-xs flex items-center justify-between z-10">
+    <section className="flex-1 min-h-0 min-w-0 flex flex-col h-full bg-surface-bright border-r border-outline-variant relative overflow-hidden">
+      {/* Session Header / Controls (Fixed Top) */}
+      <div className="flex-none px-6 py-2.5 border-b border-outline-variant/60 bg-surface/90 backdrop-blur-xs flex items-center justify-between z-10">
         <div className="flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-tertiary animate-pulse"></span>
           <span className="text-xs font-semibold text-on-surface">
@@ -262,7 +284,11 @@ export default function Chat({
       </div>
 
       {/* Chat Messages Scroll Container */}
-      <div className="flex-1 overflow-y-auto p-4 md:p-6 space-y-6 pb-36 custom-scrollbar">
+      <div
+        ref={scrollContainerRef}
+        onScroll={handleScroll}
+        className="flex-1 min-h-0 overflow-y-auto p-4 md:p-6 space-y-6 chat-scrollbar"
+      >
         {/* Session Greeting Badge */}
         <div className="text-center my-2">
           <span className="inline-block px-3 py-1 rounded-full bg-surface-container-high text-on-surface-variant text-[11px] font-medium border border-outline-variant/40">
@@ -412,11 +438,23 @@ export default function Chat({
           </div>
         )}
 
-        <div ref={messagesEndRef} />
+        <div ref={messagesEndRef} className="h-1" />
       </div>
 
-      {/* Sticky Bottom Prompt Input Bar */}
-      <div className="absolute bottom-0 left-0 right-0 p-4 md:p-6 bg-linear-to-t from-surface-bright via-surface-bright/95 to-transparent pt-8 z-20">
+      {/* Floating Scroll to Bottom / Latest Button */}
+      {showScrollBottom && (
+        <button
+          onClick={() => scrollToBottom('smooth')}
+          className="absolute bottom-28 right-6 z-20 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary text-on-primary text-xs font-semibold shadow-lg hover:bg-surface-tint hover:shadow-xl transition-all cursor-pointer animate-bounce"
+          title="Jump to latest message"
+        >
+          <span className="material-symbols-outlined text-[16px]">arrow_downward</span>
+          <span>Latest message</span>
+        </button>
+      )}
+
+      {/* Bottom Fixed Input Box (in flex flow, never covers messages) */}
+      <div className="flex-none p-3 md:p-4 bg-surface border-t border-outline-variant/60 z-10 shadow-[0_-4px_16px_rgba(0,0,0,0.02)]">
         <form
           onSubmit={handleSend}
           className="bg-surface-container-lowest border border-outline-variant rounded-xl ambient-shadow p-2 focus-within:ring-2 focus-within:ring-primary/25 focus-within:border-primary transition-all flex flex-col"
@@ -464,7 +502,7 @@ export default function Chat({
           </div>
         </form>
 
-        <div className="text-center mt-2">
+        <div className="text-center mt-1.5">
           <span className="text-[11px] text-on-surface-variant">
             Nexus-AI extracts verified citations. Always verify critical decisions.
           </span>
