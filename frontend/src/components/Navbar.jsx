@@ -10,6 +10,8 @@ export default function Navbar({
   onLogout,
   searchQuery,
   setSearchQuery,
+  theme = 'system',
+  onThemeChange,
 }) {
   const [showProfileMenu, setShowProfileMenu] = useState(false);
 
@@ -135,6 +137,28 @@ export default function Navbar({
           <span className="material-symbols-outlined text-[20px]">settings</span>
         </button>
 
+        {/* Sun/Moon Theme Toggle Button */}
+        <button
+          onClick={() => {
+            const isDark = document.documentElement.classList.contains('dark');
+            const next = isDark ? 'light' : 'dark';
+            if (onThemeChange) onThemeChange(next);
+          }}
+          className="p-2 rounded-full text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors cursor-pointer"
+          title={
+            theme === 'dark' || (theme === 'system' && typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
+              ? 'Switch to Light Mode'
+              : 'Switch to Dark Mode'
+          }
+          aria-label="Toggle theme"
+        >
+          <span className="material-symbols-outlined text-[20px]">
+            {theme === 'dark' || (theme === 'system' && typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
+              ? 'light_mode'
+              : 'dark_mode'}
+          </span>
+        </button>
+
         {/* User Profile Avatar & Dropdown */}
         <div className="relative">
           <button
@@ -159,7 +183,7 @@ export default function Navbar({
           </button>
 
           {showProfileMenu && (
-            <div className="absolute right-0 mt-2 w-52 bg-surface-container-lowest rounded-xl border border-outline-variant shadow-lg py-1.5 z-50 text-xs">
+            <div className="absolute right-0 mt-2 w-56 bg-surface-container-lowest rounded-xl border border-outline-variant shadow-lg py-1.5 z-50 text-xs">
               <div className="px-3 py-2 border-b border-outline-variant/50">
                 <p className="font-semibold text-on-surface truncate">
                   {currentUser?.full_name || currentUser?.username || 'User'}
@@ -167,6 +191,41 @@ export default function Navbar({
                 <p className="text-[11px] text-on-surface-variant truncate">
                   {currentUser?.email || `@${currentUser?.username || 'user'}`}
                 </p>
+              </div>
+
+              {/* Quick Theme Switcher in Dropdown */}
+              <div className="px-3 py-2 border-b border-outline-variant/50">
+                <div className="flex items-center justify-between mb-1.5">
+                  <span className="text-[10px] uppercase font-bold tracking-wider text-on-surface-variant">
+                    Theme
+                  </span>
+                  <span className="text-[10px] text-primary font-medium capitalize">
+                    {theme}
+                  </span>
+                </div>
+                <div className="grid grid-cols-3 gap-1 bg-surface-container p-0.5 rounded-lg border border-outline-variant/60">
+                  {[
+                    { id: 'light', icon: 'light_mode', label: 'Light' },
+                    { id: 'dark', icon: 'dark_mode', label: 'Dark' },
+                    { id: 'system', icon: 'desktop_windows', label: 'Auto' },
+                  ].map((item) => (
+                    <button
+                      key={item.id}
+                      onClick={() => onThemeChange && onThemeChange(item.id)}
+                      className={`py-1 text-[11px] font-semibold rounded flex items-center justify-center gap-1 transition-all cursor-pointer ${
+                        theme === item.id
+                          ? 'bg-primary text-on-primary shadow-xs'
+                          : 'text-on-surface-variant hover:text-on-surface'
+                      }`}
+                      title={`${item.label} Theme`}
+                    >
+                      <span className="material-symbols-outlined text-[13px]">
+                        {item.icon}
+                      </span>
+                      <span>{item.label}</span>
+                    </button>
+                  ))}
+                </div>
               </div>
 
               <button

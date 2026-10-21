@@ -27,6 +27,50 @@ export default function App() {
   const [detailDoc, setDetailDoc] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
 
+  // Theme state: 'light' | 'dark' | 'system'
+  const [theme, setTheme] = useState(() => {
+    return localStorage.getItem('nexus_theme') || 'system';
+  });
+
+  // Apply theme to documentElement
+  useEffect(() => {
+    const root = document.documentElement;
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+    const applyTheme = (t) => {
+      let isDark = false;
+      if (t === 'dark') {
+        isDark = true;
+      } else if (t === 'light') {
+        isDark = false;
+      } else {
+        isDark = mediaQuery.matches;
+      }
+
+      if (isDark) {
+        root.classList.add('dark');
+        document.body.classList.add('dark');
+        root.style.colorScheme = 'dark';
+      } else {
+        root.classList.remove('dark');
+        document.body.classList.remove('dark');
+        root.style.colorScheme = 'light';
+      }
+    };
+
+    applyTheme(theme);
+    localStorage.setItem('nexus_theme', theme);
+
+    const handleSystemChange = () => {
+      if (theme === 'system') {
+        applyTheme('system');
+      }
+    };
+
+    mediaQuery.addEventListener('change', handleSystemChange);
+    return () => mediaQuery.removeEventListener('change', handleSystemChange);
+  }, [theme]);
+
   // Logout handler
   const handleLogout = useCallback(() => {
     localStorage.removeItem('token');
@@ -203,6 +247,8 @@ export default function App() {
         onLogout={handleLogout}
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
+        theme={theme}
+        onThemeChange={setTheme}
       />
 
       {/* Main View Router */}
@@ -255,6 +301,8 @@ export default function App() {
             onUpdateUser={(updated) => setCurrentUser(updated)}
             onBack={() => setCurrentView('workspace')}
             onLogout={handleLogout}
+            theme={theme}
+            onThemeChange={setTheme}
           />
         )}
       </main>

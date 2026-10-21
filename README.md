@@ -2,6 +2,29 @@
 
 Nexus AI is a full-stack application that enables users to upload PDF documents, audio, and video files, and seamlessly ask questions against their content. It leverages state-of-the-art Large Language Models (LLMs) and embeddings to provide highly contextual, time-stamped answers.
 
+## 📸 Application Showcase
+
+### 1. Interactive Q&A Workspace
+Multi-column verified research workspace featuring RAG question answering, time-stamped citations, document transcript inspection, and an embedded multimedia player.
+
+![Nexus-AI Interactive Workspace](images/workspace.png)
+
+---
+
+### 2. Verified Intelligence Dashboard
+Platform hub featuring quick source uploads, verified statistics, and streamlined access to synthesized document collections.
+
+![Nexus-AI Dashboard](images/dashboard.png)
+
+---
+
+### 3. Profile & Theme Settings
+Comprehensive settings panel with customizable user profile, preset avatar selector, strict verification controls, and multi-theme switcher (Light, Dark, and System).
+
+![Nexus-AI Settings & Theme Management](images/setting.png)
+
+---
+
 ## 🚀 Features
 - **Multi-Format Support**: Upload PDF (`.pdf`), Audio (`.mp3`, `.wav`), and Video (`.mp4`, `.mkv`).
 - **Local AI Pipelines**:
@@ -11,6 +34,8 @@ Nexus AI is a full-stack application that enables users to upload PDF documents,
 - **Intelligent Q&A Chatbot**: Powered by LangChain and Groq API (Llama 3).
 - **Time-Stamped Citations**: Chatbot highlights exact timestamps from media that you can click to jump straight to that moment in the video/audio player.
 - **Real-time AI Summaries**: Automatically generates summaries of all uploaded content in the background.
+- **Theme Customization**: Seamless switching between **Light**, **Dark**, and **System** themes with persistent local preferences.
+- **Full Responsiveness**: Mobile-optimized layouts with swipeable tab bars, sticky action controls, and responsive split columns.
 
 ## 🏗 Architecture
 - **Backend**: Python 3.11, FastAPI, SQLAlchemy, LangChain, FAISS.
