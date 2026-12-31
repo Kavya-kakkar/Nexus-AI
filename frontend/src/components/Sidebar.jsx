@@ -15,6 +15,8 @@ export default function Sidebar({
     switch (fileType) {
       case 'pdf':
         return 'description';
+      case 'docx':
+        return 'article';
       case 'audio':
         return 'audio_file';
       case 'video':
@@ -114,7 +116,7 @@ export default function Sidebar({
               </span>
               <p className="text-xs text-on-surface-variant">No sources added</p>
               <p className="text-[10px] text-outline mt-0.5">
-                Upload PDFs, audio, or video files
+                Upload PDFs, DOCX, audio, or video files
               </p>
             </div>
           ) : (

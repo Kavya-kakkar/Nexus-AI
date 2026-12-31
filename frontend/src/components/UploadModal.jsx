@@ -2,7 +2,7 @@ import React, { useState, useCallback } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { documentsApi } from '../services/api';
 
-const ALLOWED_EXTS = ['.pdf', '.mp3', '.wav', '.mp4', '.mkv'];
+const ALLOWED_EXTS = ['.pdf', '.docx', '.mp3', '.wav', '.mp4', '.mkv'];
 
 export default function UploadModal({ isOpen, onClose, onUploadSuccess }) {
   const [selectedFile, setSelectedFile] = useState(null);
@@ -14,7 +14,7 @@ export default function UploadModal({ isOpen, onClose, onUploadSuccess }) {
     setErrorMsg('');
     if (rejectedFiles && rejectedFiles.length > 0) {
       setErrorMsg(
-        'Unsupported file format — please upload a PDF, MP3, WAV, MP4, or MKV file.'
+        'Unsupported file format — please upload a PDF, DOCX, MP3, WAV, MP4, or MKV file.'
       );
       return;
     }
@@ -23,7 +23,7 @@ export default function UploadModal({ isOpen, onClose, onUploadSuccess }) {
       const ext = file.name.slice(file.name.lastIndexOf('.')).toLowerCase();
       if (!ALLOWED_EXTS.includes(ext)) {
         setErrorMsg(
-          `Unsupported file format (${ext}). Supported formats: PDF, MP3, WAV, MP4, MKV.`
+          `Unsupported file format (${ext}). Supported formats: PDF, DOCX, MP3, WAV, MP4, MKV.`
         );
         return;
       }
@@ -76,6 +76,7 @@ export default function UploadModal({ isOpen, onClose, onUploadSuccess }) {
     if (!filename) return 'description';
     const ext = filename.slice(filename.lastIndexOf('.')).toLowerCase();
     if (ext === '.pdf') return 'picture_as_pdf';
+    if (ext === '.docx') return 'article';
     if (ext === '.mp3' || ext === '.wav') return 'audio_file';
     if (ext === '.mp4' || ext === '.mkv') return 'video_file';
     return 'description';
@@ -152,8 +153,8 @@ export default function UploadModal({ isOpen, onClose, onUploadSuccess }) {
                 : 'Drag & drop source files here, or click to browse'}
             </h3>
             <p className="text-xs text-on-surface-variant max-w-sm leading-relaxed">
-              Accepts PDF documents, MP3/WAV audio recordings, and MP4/MKV video
-              files (up to 150 MB).
+              Accepts PDF and DOCX documents, MP3/WAV audio recordings, and
+              MP4/MKV video files (up to 150 MB).
             </p>
           </div>
 

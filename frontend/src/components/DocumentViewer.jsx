@@ -49,6 +49,8 @@ export default function DocumentViewer({
               ? activeDocument.file_type === 'audio'
                 ? 'audio_file'
                 : 'video_file'
+              : activeDocument.file_type === 'docx'
+              ? 'article'
               : 'picture_as_pdf'}
           </span>
           <h3
@@ -151,7 +153,11 @@ export default function DocumentViewer({
                 <span className="font-semibold text-primary">
                   {activeDocument.filename}
                 </span>
-                <span>Page 1 of Document</span>
+                <span>
+                  {activeDocument.file_type === 'docx'
+                    ? 'Word Document'
+                    : 'Page 1 of Document'}
+                </span>
               </div>
 
               {activeDocument.summary ? (

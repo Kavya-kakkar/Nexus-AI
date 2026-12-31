@@ -10,7 +10,7 @@ export default function SourceLibrary({
   searchQuery = '',
   setSearchQuery,
 }) {
-  const [filterType, setFilterType] = useState('all'); // 'all' | 'pdf' | 'audio' | 'video'
+  const [filterType, setFilterType] = useState('all'); // 'all' | 'pdf' | 'docx' | 'audio' | 'video'
 
   const filteredDocs = useMemo(() => {
     return documents.filter((doc) => {
@@ -32,6 +32,12 @@ export default function SourceLibrary({
         return {
           icon: 'description',
           label: 'PDF Document',
+          bgColor: 'bg-primary/10 text-primary',
+        };
+      case 'docx':
+        return {
+          icon: 'article',
+          label: 'Word Document',
           bgColor: 'bg-primary/10 text-primary',
         };
       case 'audio':
@@ -106,6 +112,11 @@ export default function SourceLibrary({
                 count: documents.filter((d) => d.file_type === 'pdf').length,
               },
               {
+                id: 'docx',
+                label: 'DOCX',
+                count: documents.filter((d) => d.file_type === 'docx').length,
+              },
+              {
                 id: 'audio',
                 label: 'Audio',
                 count: documents.filter((d) => d.file_type === 'audio').length,
@@ -176,7 +187,7 @@ export default function SourceLibrary({
             <p className="text-xs text-on-surface-variant mb-6 max-w-sm mx-auto leading-relaxed">
               {searchQuery
                 ? `No documents match "${searchQuery}". Try a different search term or clear the filter.`
-                : 'Upload PDFs, recordings, or videos to start extracting verified citations and asking questions.'}
+                : 'Upload PDFs, DOCX documents, recordings, or videos to start extracting verified citations and asking questions.'}
             </p>
             <button
               onClick={onOpenUpload}

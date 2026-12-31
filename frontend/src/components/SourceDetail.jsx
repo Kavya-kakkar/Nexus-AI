@@ -85,6 +85,8 @@ export default function SourceDetail({ document, onBack, onOpenWorkspace }) {
                 ? document.file_type === 'audio'
                   ? 'audio_file'
                   : 'video_file'
+                : document.file_type === 'docx'
+                ? 'article'
                 : 'picture_as_pdf'}
             </span>
             <h1 className="text-sm font-bold text-on-surface truncate max-w-sm md:max-w-md">
@@ -134,14 +136,14 @@ export default function SourceDetail({ document, onBack, onOpenWorkspace }) {
             ) : (
               <div className="p-8 text-center bg-surface-container-lowest">
                 <span className="material-symbols-outlined text-primary text-[48px] mb-2">
-                  picture_as_pdf
+                  {document.file_type === 'docx' ? 'article' : 'picture_as_pdf'}
                 </span>
                 <h3 className="text-base font-bold text-on-surface mb-2">
                   {document.filename}
                 </h3>
                 <p className="text-xs text-on-surface-variant max-w-md mx-auto mb-6">
-                  PDF indexed in FAISS vector store. View full extraction and verified
-                  cues below.
+                  {document.file_type === 'docx' ? 'DOCX' : 'PDF'} indexed in FAISS
+                  vector store. View full extraction and verified cues below.
                 </p>
                 <a
                   href={mediaUrl}
@@ -152,7 +154,9 @@ export default function SourceDetail({ document, onBack, onOpenWorkspace }) {
                   <span className="material-symbols-outlined text-[16px]">
                     open_in_new
                   </span>
-                  <span>Open Full PDF Document</span>
+                  <span>
+                    Open Full {document.file_type === 'docx' ? 'DOCX' : 'PDF'} Document
+                  </span>
                 </a>
               </div>
             )}

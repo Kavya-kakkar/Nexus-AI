@@ -1,13 +1,15 @@
 import os
 import shutil
 import warnings
+import zipfile
+import xml.etree.ElementTree as ET
 from typing import List, Dict, Any, Optional, Tuple
 
 import pdfplumber
 import imageio_ffmpeg
 import whisper
 from langchain_groq import ChatGroq
-from langchain_community.embeddings import HuggingFaceEmbeddings
+from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_community.vectorstores import FAISS
 from langchain_core.documents import Document as LangchainDocument
 from langchain_core.messages import HumanMessage, SystemMessage, AIMessage
@@ -74,14 +76,70 @@ def save_vector_store(vector_store: FAISS):
 
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-def process_pdf(filepath: str, document_id: int):
-    full_text = ""
-    chunks = []
-    text_splitter = RecursiveCharacterTextSplitter(
+def _build_text_splitter() -> RecursiveCharacterTextSplitter:
+    return RecursiveCharacterTextSplitter(
         chunk_size=700,
         chunk_overlap=120,
         separators=["\n\n", "\n", ". ", " ", ""]
     )
+
+def _xml_local_name(tag: str) -> str:
+    return tag.rsplit("}", 1)[-1]
+
+def _extract_paragraph_text(p_elem: ET.Element) -> str:
+    parts: List[str] = []
+    for elem in p_elem.iter():
+        tag = _xml_local_name(elem.tag)
+        if elem is not p_elem and tag == "p":
+            parts.append("\n")
+        elif tag == "t" and elem.text:
+            parts.append(elem.text)
+        elif tag == "tab":
+            parts.append("\t")
+        elif tag in ("br", "cr"):
+            parts.append("\n")
+    return "".join(parts).strip()
+
+def _extract_docx_blocks(elem: ET.Element, blocks: List[str]) -> None:
+    tag = _xml_local_name(elem.tag)
+    if tag == "p":
+        text = _extract_paragraph_text(elem)
+        if text:
+            blocks.append(text)
+        return
+    if tag == "tbl":
+        for row in elem:
+            if _xml_local_name(row.tag) != "tr":
+                continue
+            row_cells: List[str] = []
+            for cell in row:
+                if _xml_local_name(cell.tag) != "tc":
+                    continue
+                cell_blocks: List[str] = []
+                _extract_docx_blocks(cell, cell_blocks)
+                cell_text = " ".join(cell_blocks).strip()
+                if cell_text:
+                    row_cells.append(cell_text)
+            if row_cells:
+                blocks.append(" | ".join(row_cells))
+        return
+    for child in elem:
+        _extract_docx_blocks(child, blocks)
+
+def _extract_docx_text(filepath: str) -> str:
+    with zipfile.ZipFile(filepath) as archive:
+        if "word/document.xml" not in archive.namelist():
+            raise ValueError("Invalid DOCX file: missing word/document.xml")
+        xml_bytes = archive.read("word/document.xml")
+    root = ET.fromstring(xml_bytes)
+    blocks: List[str] = []
+    _extract_docx_blocks(root, blocks)
+    return "\n\n".join(blocks)
+
+def process_pdf(filepath: str, document_id: int):
+    full_text = ""
+    chunks = []
+    text_splitter = _build_text_splitter()
     
     with pdfplumber.open(filepath) as pdf:
         for i, page in enumerate(pdf.pages):
@@ -96,6 +154,24 @@ def process_pdf(filepath: str, document_id: int):
                         metadata={"source": f"doc_{document_id}", "type": "pdf", "page": page_num}
                     ))
     
+    if chunks:
+        _add_to_faiss(chunks)
+    return full_text
+
+def process_docx(filepath: str, document_id: int) -> str:
+    full_text = _extract_docx_text(filepath)
+    if not full_text.strip():
+        return ""
+
+    text_splitter = _build_text_splitter()
+    chunks = [
+        LangchainDocument(
+            page_content=chunk,
+            metadata={"source": f"doc_{document_id}", "type": "docx"}
+        )
+        for chunk in text_splitter.split_text(full_text.strip())
+    ]
+
     if chunks:
         _add_to_faiss(chunks)
     return full_text

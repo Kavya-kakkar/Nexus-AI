@@ -13,11 +13,23 @@ from app.core.config import settings
 
 router = APIRouter()
 
+EXTENSION_TO_FILE_TYPE = {
+    "pdf": "pdf",
+    "docx": "docx",
+    "mp3": "audio",
+    "wav": "audio",
+    "mp4": "video",
+    "mkv": "video",
+}
+
+
 def process_file_background(filepath: str, document_id: int, file_type: str):
     db = SessionLocal()
     try:
         if file_type == "pdf":
             text = llm_service.process_pdf(filepath, document_id)
+        elif file_type == "docx":
+            text = llm_service.process_docx(filepath, document_id)
         else:
             # For audio (mp3, wav) or video (mp4, mkv)
             text = llm_service.process_audio_video(filepath, document_id)
@@ -52,19 +64,14 @@ def upload_document(
     
     clean_filename = os.path.basename(file.filename)
     ext = os.path.splitext(clean_filename)[1].lstrip(".").lower()
-    if ext not in ["pdf", "mp3", "wav", "mp4", "mkv"]:
+    if ext not in EXTENSION_TO_FILE_TYPE:
         raise HTTPException(status_code=400, detail="Unsupported file format")
         
     filepath = os.path.join(settings.UPLOAD_DIR, f"{current_user.id}_{clean_filename}")
     with open(filepath, "wb") as buffer:
         shutil.copyfileobj(file.file, buffer)
         
-    if ext == "pdf":
-        file_type = "pdf"
-    elif ext in ["mp3", "wav"]:
-        file_type = "audio"
-    else:
-        file_type = "video"
+    file_type = EXTENSION_TO_FILE_TYPE[ext]
     
     new_doc = Document(
         filename=clean_filename,
