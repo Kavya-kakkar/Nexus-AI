@@ -33,7 +33,7 @@ httpx==0.28.1
 httpx2==2.14.0
 httpx-sse==0.4.3
 huggingface_hub==1.14.0
-idna==3.13
+idna==3.18
 ImageIO==2.37.3
 imageio-ffmpeg==0.6.0
 iniconfig==2.3.0
